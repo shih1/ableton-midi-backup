@@ -248,6 +248,15 @@ def build_catalog() -> list[dict]:
         except Exception:
             pass
 
+    analysis_meta = {}
+    analysis_path = os.path.join(REPO_ROOT, "MANIFEST_ANALYSIS.json")
+    if os.path.isfile(analysis_path):
+        try:
+            with open(analysis_path) as f:
+                analysis_meta = json.load(f).get("files", {})
+        except Exception:
+            pass
+
     for category, folder in [
         ("standalone", "standalone-midi"),
         ("extracted", "extracted-from-als"),
@@ -263,6 +272,7 @@ def build_catalog() -> list[dict]:
                 abs_p = os.path.join(dirpath, fn)
                 rel_p = os.path.relpath(abs_p, REPO_ROOT)
                 meta = als_meta.get(rel_p, {})
+                an = analysis_meta.get(rel_p, {})
                 st = triage.get(rel_p, {})
                 items.append({
                     "id": rel_p,
@@ -270,14 +280,17 @@ def build_catalog() -> list[dict]:
                     "folder": os.path.dirname(rel_p),
                     "category": category,
                     "size": os.path.getsize(abs_p),
-                    "bpm": meta.get("bpm"),
-                    "noteCount": meta.get("note_count"),
-                    "trackCount": meta.get("track_count"),
-                    "durationSec": meta.get("duration_sec"),
+                    "bpm": an.get("bpm") or meta.get("bpm"),
+                    "noteCount": an.get("noteCount") or meta.get("note_count"),
+                    "trackCount": an.get("trackCount") or meta.get("track_count"),
+                    "durationSec": an.get("durationSec") or meta.get("duration_sec"),
+                    "detectedKey": an.get("detectedKey", ""),
+                    "suggestedRole": an.get("suggestedRole", ""),
+                    "chords": an.get("chords", []),
                     "view": meta.get("view"),
                     "status": st.get("status", "refined" if category == "refined" else "raw"),
                     "rating": st.get("rating", 0),
-                    "key": st.get("key", ""),
+                    "key": st.get("key") or an.get("detectedKey", ""),
                     "roles": st.get("roles", []),
                     "moods": st.get("moods", []),
                     "notes": st.get("notes", ""),
@@ -286,6 +299,101 @@ def build_catalog() -> list[dict]:
 
     items.sort(key=lambda x: (x["category"], x["id"].lower()))
     return items
+
+
+def export_static_catalog() -> str:
+    """Generate a standalone, zero-dependency catalog.html for Future You."""
+    items = build_catalog()
+    data_json = json.dumps(items).replace("</", "<\\/")
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MIDI Archive Catalog — Future-Me Index</title>
+<style>
+  :root {{ --bg:#0f1117; --panel:#161922; --panel2:#1d212e; --border:#2a3042; --text:#e6e9f2; --muted:#8b93a7; --accent:#6c8cff; --cyan:#22d3ee; --amber:#fbbf24; --green:#34d399; }}
+  * {{ box-sizing:border-box; margin:0; padding:0; }}
+  body {{ font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; background:var(--bg); color:var(--text); padding:24px; max-width:1300px; margin:0 auto; font-size:13px; }}
+  h1 {{ font-size:22px; color:var(--cyan); margin-bottom:4px; }}
+  .sub {{ color:var(--muted); margin-bottom:18px; }}
+  .filters {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; background:var(--panel); padding:12px; border-radius:10px; border:1px solid var(--border); }}
+  input, select {{ background:#0c0e14; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:7px 10px; font-size:12px; }}
+  input {{ flex:1; min-width:220px; }}
+  table {{ width:100%; border-collapse:collapse; background:var(--panel); border-radius:10px; overflow:hidden; border:1px solid var(--border); }}
+  th, td {{ text-align:left; padding:9px 11px; border-bottom:1px solid #1e2333; }}
+  th {{ background:var(--panel2); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.5px; }}
+  tr:hover td {{ background:#1a1f2d; }}
+  a {{ color:var(--accent); text-decoration:none; font-weight:500; }}
+  a:hover {{ text-decoration:underline; }}
+  .pill {{ display:inline-block; font-size:10px; padding:2px 6px; border-radius:4px; background:#23293c; color:#cbd5e1; margin-right:3px; margin-bottom:2px; }}
+  .pill.gold {{ background:#451a03; color:var(--amber); }}
+  .pill.refined {{ background:#064e3b; color:var(--green); }}
+  .stars {{ color:var(--amber); letter-spacing:-1px; }}
+  .chords {{ font-family:ui-monospace,monospace; font-size:11px; color:var(--cyan); }}
+</style>
+</head>
+<body>
+<h1>MIDI Archive Catalog</h1>
+<div class="sub">Generated {datetime.now().strftime("%Y-%m-%d %H:%M")} • <span id="stats"></span> • Run <code>python3 studio/server.py</code> for live piano playback &amp; editing.</div>
+<div class="filters">
+  <input id="q" placeholder="Search title, folder, key, chords, notes, tags..." />
+  <select id="cat"><option value="">All Sources</option><option value="refined">Refined</option><option value="standalone">Standalone Exports</option><option value="extracted">Extracted from .als</option></select>
+  <select id="keyF"><option value="">All Keys</option></select>
+  <select id="roleF"><option value="">All Roles</option></select>
+  <select id="stF"><option value="">All Status</option><option value="gold">★ Gold</option><option value="refined">Refined</option><option value="needs-cleanup">Needs Cleanup</option><option value="raw">Raw</option><option value="skipped">Skipped</option></select>
+</div>
+<table>
+  <thead><tr><th>File</th><th>Key</th><th>BPM</th><th>Length</th><th>Chords</th><th>Role / Tags</th><th>Rating &amp; Status</th><th>Notes</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+const ITEMS = {data_json};
+const keys = [...new Set(ITEMS.map(i => i.key).filter(Boolean))].sort();
+keys.forEach(k => {{ const o = document.createElement("option"); o.value = k; o.textContent = k; document.getElementById("keyF").appendChild(o); }});
+const roles = [...new Set(ITEMS.flatMap(i => [...(i.roles||[]), i.suggestedRole].filter(Boolean)))].sort();
+roles.forEach(r => {{ const o = document.createElement("option"); o.value = r; o.textContent = r; document.getElementById("roleF").appendChild(o); }});
+function render() {{
+  const q = document.getElementById("q").value.toLowerCase().trim();
+  const cat = document.getElementById("cat").value;
+  const kf = document.getElementById("keyF").value;
+  const rf = document.getElementById("roleF").value;
+  const sf = document.getElementById("stF").value;
+  const list = ITEMS.filter(i => {{
+    if (cat && i.category !== cat) return false;
+    if (kf && i.key !== kf) return false;
+    if (sf && i.status !== sf) return false;
+    const allR = [...(i.roles||[]), i.suggestedRole].filter(Boolean);
+    if (rf && !allR.includes(rf)) return false;
+    if (q) {{
+      const hay = `${{i.id}} ${{i.key||""}} ${{(i.chords||[]).join(" ")}} ${{i.notes||""}} ${{allR.join(" ")}} ${{(i.moods||[]).join(" ")}}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }}
+    return true;
+  }}).sort((a,b) => (b.rating||0)-(a.rating||0) || a.name.localeCompare(b.name));
+  document.getElementById("stats").textContent = `${{list.length}} / ${{ITEMS.length}} MIDI files`;
+  document.getElementById("rows").innerHTML = list.map(i => `
+    <tr>
+      <td><a href="${{encodeURI(i.id)}}">${{i.name}}</a><div style="font-size:11px;color:#8b93a7">${{i.folder}}</div></td>
+      <td>${{i.key || "—"}}</td>
+      <td>${{i.bpm ? Math.round(i.bpm) : "—"}}</td>
+      <td>${{i.durationSec ? Math.round(i.durationSec) + "s" : "—"}}</td>
+      <td class="chords">${{(i.chords||[]).slice(0,5).join(" → ")}}</td>
+      <td>${{[...(i.roles||[]), ...(i.moods||[]), (!i.roles||!i.roles.length)&&i.suggestedRole ? "~"+i.suggestedRole : ""].filter(Boolean).map(p => `<span class="pill">${{p}}</span>`).join("")}}</td>
+      <td><span class="stars">${{i.rating ? "★".repeat(i.rating) : ""}}</span> <span class="pill ${{i.status}}">${{i.status}}</span></td>
+      <td style="max-width:220px;color:#cbd5e1">${{i.notes || ""}}</td>
+    </tr>
+  `).join("");
+}}
+["q","cat","keyF","roleF","stF"].forEach(id => {{ document.getElementById(id).oninput = render; document.getElementById(id).onchange = render; }});
+render();
+</script>
+</body>
+</html>"""
+    out_path = os.path.join(REPO_ROOT, "catalog.html")
+    with open(out_path, "w") as f:
+        f.write(html)
+    return out_path
 
 
 class StudioHandler(BaseHTTPRequestHandler):
@@ -369,15 +477,21 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.send_json({"ok": True, "entry": cur})
             return
 
+        if parsed.path == "/api/export-catalog":
+            out_p = export_static_catalog()
+            self.send_json({"ok": True, "path": os.path.relpath(out_p, REPO_ROOT)})
+            return
+
         if parsed.path == "/api/git-push":
             import subprocess
             try:
+                export_static_catalog()
                 subprocess.run(
-                    ["git", "add", "refined-midi", "MANIFEST_REFINED.json", "studio/triage.json"],
+                    ["git", "add", "refined-midi", "MANIFEST_REFINED.json", "MANIFEST_ANALYSIS.json", "studio/triage.json", "catalog.html"],
                     cwd=REPO_ROOT, capture_output=True, text=True,
                 )
                 c = subprocess.run(
-                    ["git", "commit", "-m", "Update MIDI labels and refined MIDI exports"],
+                    ["git", "commit", "-m", "Update MIDI labels, refined exports, and catalog.html"],
                     cwd=REPO_ROOT, capture_output=True, text=True,
                 )
                 p = subprocess.run(
