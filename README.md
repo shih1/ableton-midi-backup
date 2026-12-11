@@ -1,9 +1,23 @@
-# Ableton & MIDI Backup
+# Ableton & MIDI Backup + Cleanup Studio
 
-Backup of standalone MIDI exports and MIDI clips extracted from Ableton Live projects (`.als`).
+Backup of standalone MIDI exports, raw MIDI extracted from Ableton Live projects (`.als`), and a local browser-based **MIDI Visualizer, Playback Engine & Cleanup Studio** to refine raw MIDI into a clean working library.
 
 ## Structure
 
-- `standalone-midi/` — Deduplicated manually exported `.mid` files collected across local folders and backups.
-- `MANIFEST_STANDALONE.json` — SHA-256 hashes, file sizes, modification timestamps, and normalized source paths for all standalone MIDI files.
-- `extracted-from-als/` *(added in phase 2)* — MIDI clips extracted directly from Ableton Live `.als` project XMLs, organized by project and track.
+- `standalone-midi/` — 35 deduplicated manually exported `.mid` files.
+- `extracted-from-als/` — 499 multi-track `.mid` files extracted directly from 447 unique Ableton Live `.als` sets (arrangement & session views, tempo + track names preserved).
+- `refined-midi/` — Your cleaned, trimmed, quantized, and curated MIDI files exported from the Studio.
+- `studio/` — Zero-dependency local MIDI Visualizer, Web Audio Polyphonic Playback Engine & Cleanup Studio.
+- `scripts/` — Automation scripts (`extract_als_midi.py` and `collect_ableton_projects.py`).
+- `MANIFEST_STANDALONE.json` / `MANIFEST_ALS_MIDI.json` / `MANIFEST_REFINED.json` — Full manifests with SHA-256 hashes, BPM, track lists, and note counts.
+
+## Launch the MIDI Visualizer & Cleanup Studio
+
+```bash
+python3 studio/server.py
+```
+
+Then open [http://127.0.0.1:4321](http://127.0.0.1:4321) in your browser:
+- `Space` — Play / Pause
+- `↑` / `↓` — Jump to previous / next MIDI file
+- Toggle individual tracks, solo, adjust BPM/voice, auto-trim silence, quantize, transpose, filter glitch notes, and click **Save Refined MIDI** to write clean `.mid` files into `refined-midi/`.
