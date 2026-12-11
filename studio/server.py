@@ -276,6 +276,11 @@ def build_catalog() -> list[dict]:
                     "durationSec": meta.get("duration_sec"),
                     "view": meta.get("view"),
                     "status": st.get("status", "refined" if category == "refined" else "raw"),
+                    "rating": st.get("rating", 0),
+                    "key": st.get("key", ""),
+                    "roles": st.get("roles", []),
+                    "moods": st.get("moods", []),
+                    "notes": st.get("notes", ""),
                     "tags": st.get("tags", []),
                 })
 
@@ -336,12 +341,35 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/triage":
             rel_id = body.get("id", "")
-            status = body.get("status", "raw")
-            tags = body.get("tags", [])
             triage = load_triage()
-            triage[rel_id] = {"status": status, "tags": tags, "updated_at": datetime.now().isoformat()}
+            cur = triage.get(rel_id, {})
+            for field in ("status", "rating", "key", "roles", "moods", "notes", "tags"):
+                if field in body:
+                    cur[field] = body[field]
+            cur["updated_at"] = datetime.now().isoformat()
+            triage[rel_id] = cur
             save_triage(triage)
-            self.send_json({"ok": True})
+            self.send_json({"ok": True, "entry": cur})
+            return
+
+        if parsed.path == "/api/git-push":
+            import subprocess
+            try:
+                subprocess.run(
+                    ["git", "add", "refined-midi", "MANIFEST_REFINED.json", "studio/triage.json"],
+                    cwd=REPO_ROOT, capture_output=True, text=True,
+                )
+                c = subprocess.run(
+                    ["git", "commit", "-m", "Update MIDI labels and refined MIDI exports"],
+                    cwd=REPO_ROOT, capture_output=True, text=True,
+                )
+                p = subprocess.run(
+                    ["git", "push"],
+                    cwd=REPO_ROOT, capture_output=True, text=True,
+                )
+                self.send_json({"ok": p.returncode == 0, "commit": c.stdout.strip() or c.stderr.strip(), "push": p.stdout.strip() or p.stderr.strip()})
+            except Exception as e:
+                self.send_json({"ok": False, "error": str(e)}, 500)
             return
 
         if parsed.path == "/api/save-refined":

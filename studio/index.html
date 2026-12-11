@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MIDI Studio — Raw to Refined</title>
+<title>MIDI Studio — Filter, Label &amp; Refine</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -36,11 +36,11 @@
     display: flex;
     align-items: center;
     padding: 0 14px;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
   }
-  .brand { font-weight: 700; font-size: 14px; letter-spacing: 0.3px; color: var(--accent2); white-space: nowrap; }
-  .transport { display: flex; align-items: center; gap: 8px; }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: 0.4px; color: var(--accent2); white-space: nowrap; }
+  .transport { display: flex; align-items: center; gap: 6px; }
   button {
     background: var(--panel2);
     color: var(--text);
@@ -54,18 +54,20 @@
   button:hover { border-color: var(--accent); background: #242a3b; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   button.primary:hover { background: #5a7bf5; }
-  button.success { background: #10b981; border-color: #10b981; color: #062118; font-weight: 700; }
+  button.success { background: #10b981; border-color: #10b981; color: #052e16; font-weight: 700; }
   button.success:hover { background: #34d399; }
+  button.gold { background: #b45309; border-color: #f59e0b; color: #fef3c7; font-weight: 600; }
   button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  input, select {
+  input, select, textarea {
     background: #0c0e14;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 5px;
     padding: 5px 8px;
     font-size: 12px;
+    font-family: inherit;
   }
-  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
   .ctrl-group { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
   .time-readout {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -74,14 +76,14 @@
     border-radius: 5px;
     padding: 4px 8px;
     color: var(--accent2);
-    min-width: 115px;
+    min-width: 112px;
     text-align: center;
   }
   .spacer { flex: 1; }
   .main {
     flex: 1;
     display: grid;
-    grid-template-columns: 300px 1fr 290px;
+    grid-template-columns: 320px 1fr 315px;
     min-height: 0;
   }
   /* Left Sidebar */
@@ -92,7 +94,7 @@
     flex-direction: column;
     min-height: 0;
   }
-  .sidebar-controls { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-controls { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .tabs button { padding: 4px 2px; font-size: 11px; }
   .stats-line { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
@@ -106,16 +108,23 @@
   }
   .file-item:hover { background: var(--panel2); }
   .file-item.selected { background: #212942; border-color: var(--accent); }
+  .file-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .file-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-stars { color: var(--amber); font-size: 11px; flex-shrink: 0; letter-spacing: -1px; }
   .file-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: 2px; gap: 6px; }
+  .file-pills { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+  .mini-pill { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: #22283a; color: #b8c2d9; }
   .badge {
     font-size: 10px;
     padding: 1px 5px;
     border-radius: 4px;
     font-weight: 600;
     text-transform: uppercase;
+    flex-shrink: 0;
   }
   .badge.raw { background: #262c3d; color: #9ca3af; }
+  .badge.gold { background: #451a03; color: #fbbf24; }
+  .badge.needs-cleanup { background: #1e3a5f; color: #60a5fa; }
   .badge.refined { background: #064e3b; color: #34d399; }
   .badge.skipped { background: #3f1d1d; color: #f87171; }
   /* Center Piano Roll */
@@ -142,9 +151,9 @@
   canvas#roll { width: 100%; height: 100%; display: block; cursor: crosshair; }
   .empty-state {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); flex-direction: column; gap: 8px; pointer-events: none;
+    color: var(--muted); flex-direction: column; gap: 8px; pointer-events: none; text-align: center; padding: 20px;
   }
-  /* Right Cleanup Panel */
+  /* Right Inspector */
   .inspector {
     background: var(--panel);
     border-left: 1px solid var(--border);
@@ -154,14 +163,39 @@
     flex-direction: column;
     gap: 14px;
   }
+  .card {
+    background: #12151e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
   .sec-title {
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: var(--muted);
-    margin-bottom: 6px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
+  .stars-row { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+  .star-btn {
+    background: transparent; border: none; font-size: 20px; padding: 0 2px;
+    color: #363e54; cursor: pointer; line-height: 1;
+  }
+  .star-btn.lit { color: var(--amber); }
+  .star-btn:hover { background: transparent; color: #fde68a; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip {
+    font-size: 11px; padding: 3px 8px; border-radius: 99px;
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    cursor: pointer; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.on { background: #243359; border-color: var(--accent); color: #dbeafe; font-weight: 600; }
+  .chip.mood.on { background: #2e1f47; border-color: #a78bfa; color: #ede9fe; }
   .track-row {
     display: flex;
     align-items: center;
@@ -176,9 +210,11 @@
   .track-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
   .form-row label { color: var(--muted); font-size: 12px; }
-  .form-row input[type="number"], .form-row select { width: 110px; }
-  .form-col { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+  .form-row input[type="number"], .form-row select { width: 105px; }
+  .form-col { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
   .form-col label { color: var(--muted); font-size: 11px; }
+  .status-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .status-btns button { font-size: 11px; padding: 5px 4px; }
   .toast {
     position: fixed; bottom: 16px; right: 16px;
     background: #10b981; color: #052e16; font-weight: 700;
@@ -199,7 +235,7 @@
   </div>
   <div class="time-readout" id="timeReadout">Bar 1.1 | 0:00</div>
   <div class="ctrl-group">
-    BPM <input id="bpmInput" type="number" min="30" max="260" step="1" value="120" style="width:64px" />
+    BPM <input id="bpmInput" type="number" min="30" max="260" step="1" value="120" style="width:62px" />
   </div>
   <div class="ctrl-group">
     Voice
@@ -211,14 +247,15 @@
     </select>
   </div>
   <div class="ctrl-group">
-    Vol <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.7" style="width:70px" />
+    Vol <input id="volSlider" type="range" min="0" max="1" step="0.05" value="0.7" style="width:65px" />
   </div>
   <div class="spacer"></div>
-  <button id="btnRefresh" title="Reload catalog">↻ Reload</button>
+  <button id="btnPushGH" title="Commit &amp; push labels + refined MIDI to GitHub">⬆ Push to GitHub</button>
+  <button id="btnRefresh" title="Reload catalog">↻</button>
 </header>
 
 <div class="main">
-  <!-- Left: Library -->
+  <!-- Left: Library & Future-Me Filters -->
   <aside class="sidebar">
     <div class="sidebar-controls">
       <div class="tabs">
@@ -227,21 +264,35 @@
         <button data-cat="extracted">.als</button>
         <button data-cat="refined">Refined</button>
       </div>
-      <input id="searchInput" type="text" placeholder="Search songs, folders, tracks..." />
-      <div style="display:flex; gap:6px;">
-        <select id="statusFilter" style="flex:1">
+      <input id="searchInput" type="text" placeholder="Search title, folder, key, notes, tags..." />
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+        <select id="statusFilter">
           <option value="all">All Status</option>
-          <option value="raw">Raw Only</option>
-          <option value="refined">Refined Only</option>
+          <option value="gold">★ Gold / Keep</option>
+          <option value="needs-cleanup">Needs Cleanup</option>
+          <option value="refined">Refined</option>
+          <option value="raw">Raw Unreviewed</option>
           <option value="skipped">Skipped</option>
         </select>
-        <select id="sortSelect" style="flex:1">
+        <select id="ratingFilter">
+          <option value="0">Any Rating</option>
+          <option value="3">★ 3+ Stars</option>
+          <option value="4">★ 4+ Stars</option>
+          <option value="5">★ 5 Stars</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
+        <select id="tagFilter">
+          <option value="">All Roles / Moods</option>
+        </select>
+        <select id="sortSelect">
+          <option value="rating">Sort: Rating ★</option>
           <option value="name">Sort: Name</option>
           <option value="notes">Sort: Notes</option>
           <option value="duration">Sort: Length</option>
         </select>
       </div>
-      <div class="stats-line"><span id="countLabel">0 files</span><span id="refinedCountLabel">0 refined</span></div>
+      <div class="stats-line"><span id="countLabel">0 files</span><span id="progressLabel">0 labeled</span></div>
     </div>
     <div class="file-list" id="fileList"></div>
   </aside>
@@ -249,7 +300,7 @@
   <!-- Center: Piano Roll -->
   <section class="stage">
     <div class="stage-bar">
-      <div class="stage-title" id="stageTitle">Select a MIDI file to visualize &amp; audition</div>
+      <div class="stage-title" id="stageTitle">Select a MIDI file to audition &amp; label</div>
       <div class="spacer"></div>
       <div class="ctrl-group">
         Zoom <input id="zoomSlider" type="range" min="20" max="200" value="65" style="width:90px" />
@@ -260,31 +311,75 @@
       <canvas id="roll"></canvas>
       <div class="empty-state" id="emptyState">
         <div style="font-size:16px; color:var(--text)">Pick any MIDI file on the left</div>
-        <div>Space = Play/Pause • ↑/↓ = Next/Prev file • Click timeline to seek</div>
+        <div><b>Space</b> Play/Pause • <b>↑/↓</b> Prev/Next • <b>1–5</b> Rate Stars • <b>G</b> Gold • <b>X</b> Skip</div>
       </div>
     </div>
   </section>
 
-  <!-- Right: Cleanup & Refine -->
+  <!-- Right: Future-Me Labeler + Cleanup & Refine -->
   <aside class="inspector">
-    <div>
-      <div class="sec-title">Tracks (Live Preview &amp; Export)</div>
+    <!-- Future-Me Labeling Card -->
+    <div class="card">
+      <div class="sec-title">
+        <span>Label for Future Me</span>
+        <span id="detectedKeyBadge" style="font-size:10px; color:var(--amber); font-weight:600"></span>
+      </div>
+
+      <div class="stars-row" id="starsRow">
+        <button class="star-btn" data-v="1">★</button>
+        <button class="star-btn" data-v="2">★</button>
+        <button class="star-btn" data-v="3">★</button>
+        <button class="star-btn" data-v="4">★</button>
+        <button class="star-btn" data-v="5">★</button>
+        <span style="flex:1"></span>
+        <button id="btnClearRating" style="padding:2px 6px; font-size:10px">Clear</button>
+      </div>
+
+      <div class="status-btns">
+        <button id="btnStGold" data-st="gold">★ Gold</button>
+        <button id="btnStCleanup" data-st="needs-cleanup">Cleanup</button>
+        <button id="btnStSkip" data-st="skipped">Skip</button>
+      </div>
+
+      <div class="form-row">
+        <label>Key</label>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <input id="keyInput" type="text" placeholder="e.g. C minor" style="width:105px" />
+          <button id="btnAutoKey" style="padding:4px 6px; font-size:10px" title="Use auto-detected key">Auto</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Role</div>
+      <div class="chips" id="roleChips"></div>
+
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Mood / Vibe</div>
+      <div class="chips" id="moodChips"></div>
+
+      <div class="form-col" style="margin-bottom:0">
+        <label>Notes for Future Me</label>
+        <textarea id="notesInput" rows="2" placeholder="e.g. Great emotional bridge chords, try with upright piano..."></textarea>
+      </div>
+    </div>
+
+    <!-- Tracks -->
+    <div class="card">
+      <div class="sec-title">Tracks (Preview &amp; Export)</div>
       <div id="tracksBox" style="color:var(--muted); font-size:12px;">No file loaded</div>
     </div>
 
-    <div>
-      <div class="sec-title">Cleanup Transforms</div>
+    <!-- Cleanup Transforms -->
+    <div class="card">
+      <div class="sec-title">Cleanup &amp; Export Refined</div>
       <div class="form-row">
         <label>Auto-Trim Leading Silence</label>
         <input id="chkAutoTrim" type="checkbox" checked />
       </div>
       <div class="form-row">
-        <label>Trim Start (beats)</label>
-        <input id="trimStart" type="number" min="0" step="1" value="0" />
-      </div>
-      <div class="form-row">
-        <label>Trim End (0 = full)</label>
-        <input id="trimEnd" type="number" min="0" step="1" value="0" />
+        <label>Trim Start / End (beats)</label>
+        <div style="display:flex; gap:4px;">
+          <input id="trimStart" type="number" min="0" step="1" value="0" style="width:52px" />
+          <input id="trimEnd" type="number" min="0" step="1" value="0" style="width:52px" title="0 = full" />
+        </div>
       </div>
       <div class="form-row">
         <label>Quantize Grid</label>
@@ -301,33 +396,21 @@
         <input id="transposeInput" type="number" min="-24" max="24" step="1" value="0" />
       </div>
       <div class="form-row">
-        <label>Min Note Dur (beats)</label>
-        <input id="minDurInput" type="number" min="0" max="1" step="0.02" value="0.04" />
+        <label>Min Dur / Min Vel</label>
+        <div style="display:flex; gap:4px;">
+          <input id="minDurInput" type="number" min="0" max="1" step="0.02" value="0.04" style="width:52px" />
+          <input id="minVelInput" type="number" min="0" max="127" step="1" value="1" style="width:52px" />
+        </div>
       </div>
-      <div class="form-row">
-        <label>Min Velocity</label>
-        <input id="minVelInput" type="number" min="0" max="127" step="1" value="1" />
-      </div>
-    </div>
-
-    <div>
-      <div class="sec-title">Save to refined-midi/</div>
       <div class="form-col">
-        <label>Output Filename (.mid)</label>
+        <label>Refined Filename (.mid)</label>
         <input id="outName" type="text" placeholder="my_clean_idea.mid" />
       </div>
       <div class="form-col">
-        <label>Subfolder (optional)</label>
-        <input id="outSubfolder" type="text" placeholder="piano / chords / songs" />
+        <label>Subfolder (e.g. piano / chords / songs)</label>
+        <input id="outSubfolder" type="text" placeholder="piano" />
       </div>
-      <div class="form-col">
-        <label>Tags (comma-separated)</label>
-        <input id="outTags" type="text" placeholder="piano, chords, fav" />
-      </div>
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button id="btnSaveRefined" class="success" style="flex:1">Save Refined MIDI</button>
-        <button id="btnSkip" title="Mark as skipped/archive">Skip</button>
-      </div>
+      <button id="btnSaveRefined" class="success" style="width:100%">Save to refined-midi/</button>
     </div>
   </aside>
 </div>
@@ -336,35 +419,113 @@
 
 <script>
 const COLORS = ["#6c8cff","#34d399","#fbbf24","#f472b6","#22d3ee","#a78bfa","#fb923c","#4ade80"];
-const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const ROLES = ["Piano","Chords","Melody","Bass","Drums","Full Song","Sketch","Arp/Lead"];
+const MOODS = ["Emotional","Chill","Hype","Dark","Cinematic","Upbeat","Nostalgic"];
+const PITCH_NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+// Krumhansl-Schmuckler key profiles
+const MAJ_PROFILE = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+const MIN_PROFILE = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
 
 let catalog = [];
 let filtered = [];
 let selectedId = null;
 let rawMidi = null;
+let detectedKey = "";
 let trackEnabled = [];
 let soloTrack = -1;
 let currentCat = "all";
 
+// Current item label state
+let curLabels = { status: "raw", rating: 0, key: "", roles: [], moods: [], notes: "" };
+
 // Playback state
-let audioCtx = null;
-let masterGain = null;
-let isPlaying = false;
-let playStartCtxTime = 0;
-let playStartBeat = 0;
-let currentBeat = 0;
-let scheduledUpToBeat = 0;
-let activeOscs = [];
-let activePitches = new Set();
-let rafId = null;
-let schedTimer = null;
-let scrollX = 0;
+let audioCtx = null, masterGain = null, isPlaying = false;
+let playStartCtxTime = 0, playStartBeat = 0, currentBeat = 0, scheduledUpToBeat = 0;
+let activeOscs = [], activePitches = new Set(), rafId = null, schedTimer = null, scrollX = 0;
 
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+// Populate Role & Mood chips + Tag filter dropdown
+(function initChips() {
+  const tf = document.getElementById("tagFilter");
+  const rBox = document.getElementById("roleChips");
+  ROLES.forEach(r => {
+    const c = document.createElement("span");
+    c.className = "chip role"; c.textContent = r; c.dataset.val = r;
+    c.onclick = () => { toggleArr(curLabels.roles, r); renderLabelUI(); saveLabels(); };
+    rBox.appendChild(c);
+    const opt = document.createElement("option"); opt.value = r; opt.textContent = "Role: " + r; tf.appendChild(opt);
+  });
+  const mBox = document.getElementById("moodChips");
+  MOODS.forEach(m => {
+    const c = document.createElement("span");
+    c.className = "chip mood"; c.textContent = m; c.dataset.val = m;
+    c.onclick = () => { toggleArr(curLabels.moods, m); renderLabelUI(); saveLabels(); };
+    mBox.appendChild(c);
+    const opt = document.createElement("option"); opt.value = m; opt.textContent = "Mood: " + m; tf.appendChild(opt);
+  });
+})();
+
+function toggleArr(arr, val) {
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+}
+
+function estimateKey(midi) {
+  const hist = new Array(12).fill(0);
+  let total = 0;
+  for (const tr of midi.tracks) {
+    for (const n of tr.notes) {
+      hist[n.pitch % 12] += Math.min(4, Math.max(0.1, n.duration));
+      total++;
+    }
+  }
+  if (total < 6) return "";
+  let bestScore = -1e9, bestKey = "";
+  for (let root = 0; root < 12; root++) {
+    let sMaj = 0, sMin = 0;
+    for (let i = 0; i < 12; i++) {
+      const w = hist[(root + i) % 12];
+      sMaj += w * MAJ_PROFILE[i];
+      sMin += w * MIN_PROFILE[i];
+    }
+    if (sMaj > bestScore) { bestScore = sMaj; bestKey = `${PITCH_NAMES[root]} major`; }
+    if (sMin > bestScore) { bestScore = sMin; bestKey = `${PITCH_NAMES[root]} minor`; }
+  }
+  return bestKey;
+}
+
+function renderLabelUI() {
+  document.querySelectorAll("#starsRow .star-btn").forEach(b => {
+    b.classList.toggle("lit", parseInt(b.dataset.v, 10) <= (curLabels.rating || 0));
+  });
+  document.querySelectorAll(".status-btns button").forEach(b => {
+    b.classList.toggle("active", b.dataset.st === curLabels.status);
+  });
+  document.getElementById("keyInput").value = curLabels.key || "";
+  document.getElementById("notesInput").value = curLabels.notes || "";
+  document.querySelectorAll("#roleChips .chip").forEach(c => c.classList.toggle("on", curLabels.roles.includes(c.dataset.val)));
+  document.querySelectorAll("#moodChips .chip").forEach(c => c.classList.toggle("on", curLabels.moods.includes(c.dataset.val)));
+}
+
+async function saveLabels(showToast = false) {
+  if (!selectedId) return;
+  const payload = { id: selectedId, ...curLabels, tags: [...curLabels.roles, ...curLabels.moods] };
+  await fetch("/api/triage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  // Update local catalog immediately
+  const item = catalog.find(i => i.id === selectedId);
+  if (item) Object.assign(item, payload);
+  renderList();
+  if (showToast) toast("Labels saved");
 }
 
 function initAudio() {
@@ -385,7 +546,6 @@ function triggerNote(pitch, velocity, startTime, durationSec) {
   const freq = midiToFreq(pitch);
   const velGain = Math.max(0.05, (velocity / 127) * 0.24);
   const dur = Math.max(0.05, Math.min(durationSec, 6.0));
-
   const env = audioCtx.createGain();
   const osc1 = audioCtx.createOscillator();
   const osc2 = audioCtx.createOscillator();
@@ -422,36 +582,24 @@ function triggerNote(pitch, velocity, startTime, durationSec) {
 
   osc1.frequency.value = freq;
   if (voice !== "piano" && voice !== "rhodes") osc2.frequency.value = freq;
-
   const g2 = audioCtx.createGain();
   g2.gain.value = voice === "piano" ? 0.22 : voice === "rhodes" ? 0.12 : 0.4;
-
-  osc1.connect(filter);
-  osc2.connect(g2); g2.connect(filter);
-  filter.connect(env);
-  env.connect(masterGain);
+  osc1.connect(filter); osc2.connect(g2); g2.connect(filter); filter.connect(env); env.connect(masterGain);
 
   const stopAt = startTime + dur + 0.45;
-  osc1.start(startTime); osc2.start(startTime);
-  osc1.stop(stopAt); osc2.stop(stopAt);
+  osc1.start(startTime); osc2.start(startTime); osc1.stop(stopAt); osc2.stop(stopAt);
   activeOscs.push(osc1, osc2);
-  osc1.onended = () => {
-    activeOscs = activeOscs.filter(o => o !== osc1 && o !== osc2);
-  };
+  osc1.onended = () => { activeOscs = activeOscs.filter(o => o !== osc1 && o !== osc2); };
 }
 
 function triggerClick(time, accent) {
   if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
   osc.frequency.value = accent ? 1100 : 780;
-  g.gain.setValueAtTime(0.08, time);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
-  osc.connect(g); g.connect(masterGain);
-  osc.start(time); osc.stop(time + 0.04);
+  g.gain.setValueAtTime(0.08, time); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
+  osc.connect(g); g.connect(masterGain); osc.start(time); osc.stop(time + 0.04);
 }
 
-// Compute refined tracks dynamically from rawMidi + cleanup controls
 function getProcessedMidi() {
   if (!rawMidi) return null;
   const bpm = parseFloat(document.getElementById("bpmInput").value) || rawMidi.bpm || 120;
@@ -463,67 +611,44 @@ function getProcessedMidi() {
   const minDur = parseFloat(document.getElementById("minDurInput").value) || 0;
   const minVel = parseInt(document.getElementById("minVelInput").value, 10) || 1;
 
-  // Determine earliest note across enabled tracks if autoTrim
   let earliest = Infinity;
-  const selectedTracks = rawMidi.tracks.filter((_, i) =>
-    soloTrack >= 0 ? i === soloTrack : trackEnabled[i]
-  );
-
+  const selectedTracks = rawMidi.tracks.filter((_, i) => soloTrack >= 0 ? i === soloTrack : trackEnabled[i]);
   for (const tr of selectedTracks) {
     for (const n of tr.notes) {
-      if (n.duration >= minDur && n.velocity >= minVel) {
-        if (n.start < earliest) earliest = n.start;
-      }
+      if (n.duration >= minDur && n.velocity >= minVel && n.start < earliest) earliest = n.start;
     }
   }
   if (!isFinite(earliest)) earliest = 0;
   const baseShift = manualStart > 0 ? manualStart : (autoTrim ? Math.floor(earliest) : 0);
 
-  let maxBeat = 0;
-  let totalNotes = 0;
+  let maxBeat = 0, totalNotes = 0;
   const outTracks = [];
-
   for (let i = 0; i < rawMidi.tracks.length; i++) {
-    const enabled = soloTrack >= 0 ? i === soloTrack : trackEnabled[i];
-    if (!enabled) continue;
-    const tr = rawMidi.tracks[i];
-    const notes = [];
+    if (!(soloTrack >= 0 ? i === soloTrack : trackEnabled[i])) continue;
+    const tr = rawMidi.tracks[i], notes = [];
     for (const n of tr.notes) {
       if (n.duration < minDur || n.velocity < minVel) continue;
       if (manualStart > 0 && n.start < manualStart) continue;
       if (manualEnd > 0 && n.start >= manualEnd) continue;
       let st = Math.max(0, n.start - baseShift);
       let dur = n.duration;
-      if (manualEnd > 0 && n.start + dur > manualEnd) {
-        dur = Math.max(0.02, manualEnd - n.start);
-      }
-      if (qGrid > 0) {
-        st = Math.round(st / qGrid) * qGrid;
-      }
+      if (manualEnd > 0 && n.start + dur > manualEnd) dur = Math.max(0.02, manualEnd - n.start);
+      if (qGrid > 0) st = Math.round(st / qGrid) * qGrid;
       const pitch = Math.max(0, Math.min(127, n.pitch + transpose));
       notes.push({ start: st, duration: dur, pitch, velocity: n.velocity, trackIdx: i });
       if (st + dur > maxBeat) maxBeat = st + dur;
       totalNotes++;
     }
-    if (notes.length) {
-      outTracks.push({ name: tr.name, color: COLORS[i % COLORS.length], notes });
-    }
+    if (notes.length) outTracks.push({ name: tr.name, color: COLORS[i % COLORS.length], notes });
   }
-
-  return {
-    bpm,
-    durationBeats: Math.max(4, Math.ceil(maxBeat / 4) * 4),
-    totalNotes,
-    tracks: outTracks,
-  };
+  return { bpm, durationBeats: Math.max(4, Math.ceil(maxBeat / 4) * 4), totalNotes, tracks: outTracks };
 }
 
 function stopPlayback(resetHead = false) {
   isPlaying = false;
   clearInterval(schedTimer);
   activeOscs.forEach(o => { try { o.stop(); } catch(e){} });
-  activeOscs = [];
-  activePitches.clear();
+  activeOscs = []; activePitches.clear();
   if (resetHead) currentBeat = 0;
   document.getElementById("btnPlay").textContent = "▶ Play";
   drawRoll();
@@ -532,8 +657,7 @@ function stopPlayback(resetHead = false) {
 function startPlayback() {
   const proc = getProcessedMidi();
   if (!proc || proc.totalNotes === 0) return;
-  initAudio();
-  stopPlayback(false);
+  initAudio(); stopPlayback(false);
   isPlaying = true;
   document.getElementById("btnPlay").textContent = "❚❚ Pause";
   playStartCtxTime = audioCtx.currentTime + 0.03;
@@ -542,63 +666,41 @@ function startPlayback() {
 
   const scheduleChunk = () => {
     if (!isPlaying) return;
-    const p = getProcessedMidi();
-    if (!p) return;
+    const p = getProcessedMidi(); if (!p) return;
     const secPerBeat = 60 / p.bpm;
     const nowBeat = playStartBeat + (audioCtx.currentTime - playStartCtxTime) / secPerBeat;
     const lookAheadBeat = nowBeat + 0.35 / secPerBeat;
-
-    // Schedule notes in (scheduledUpToBeat, lookAheadBeat]
     for (const tr of p.tracks) {
       for (const n of tr.notes) {
         if (n.start > scheduledUpToBeat && n.start <= lookAheadBeat) {
           const t = playStartCtxTime + (n.start - playStartBeat) * secPerBeat;
-          if (t >= audioCtx.currentTime - 0.02) {
-            triggerNote(n.pitch, n.velocity, Math.max(audioCtx.currentTime, t), n.duration * secPerBeat);
-          }
+          if (t >= audioCtx.currentTime - 0.02) triggerNote(n.pitch, n.velocity, Math.max(audioCtx.currentTime, t), n.duration * secPerBeat);
         }
       }
     }
-
-    // Metronome
     if (document.getElementById("btnMetro").classList.contains("active")) {
-      const firstClick = Math.floor(scheduledUpToBeat) + 1;
-      for (let b = Math.max(0, firstClick); b <= Math.floor(lookAheadBeat); b++) {
+      for (let b = Math.max(0, Math.floor(scheduledUpToBeat) + 1); b <= Math.floor(lookAheadBeat); b++) {
         const t = playStartCtxTime + (b - playStartBeat) * secPerBeat;
         if (t >= audioCtx.currentTime - 0.02) triggerClick(Math.max(audioCtx.currentTime, t), b % 4 === 0);
       }
     }
-
     scheduledUpToBeat = lookAheadBeat;
-
     if (nowBeat >= p.durationBeats) {
       if (document.getElementById("btnLoop").classList.contains("active")) {
-        playStartCtxTime = audioCtx.currentTime + 0.02;
-        playStartBeat = 0;
-        scheduledUpToBeat = -0.001;
-        currentBeat = 0;
-      } else {
-        stopPlayback(true);
-      }
+        playStartCtxTime = audioCtx.currentTime + 0.02; playStartBeat = 0; scheduledUpToBeat = -0.001; currentBeat = 0;
+      } else stopPlayback(true);
     }
   };
-
   scheduleChunk();
   schedTimer = setInterval(scheduleChunk, 60);
   const loopDraw = () => {
     if (!isPlaying) return;
     const p = getProcessedMidi();
     if (p) {
-      const secPerBeat = 60 / p.bpm;
-      currentBeat = Math.max(0, playStartBeat + (audioCtx.currentTime - playStartCtxTime) / secPerBeat);
+      currentBeat = Math.max(0, playStartBeat + (audioCtx.currentTime - playStartCtxTime) / (60 / p.bpm));
       activePitches.clear();
-      for (const tr of p.tracks) {
-        for (const n of tr.notes) {
-          if (currentBeat >= n.start && currentBeat <= n.start + n.duration) activePitches.add(n.pitch);
-        }
-      }
-      updateReadout(p);
-      drawRoll();
+      for (const tr of p.tracks) for (const n of tr.notes) if (currentBeat >= n.start && currentBeat <= n.start + n.duration) activePitches.add(n.pitch);
+      updateReadout(p); drawRoll();
     }
     rafId = requestAnimationFrame(loopDraw);
   };
@@ -606,168 +708,121 @@ function startPlayback() {
 }
 
 function updateReadout(proc) {
-  const bar = Math.floor(currentBeat / 4) + 1;
-  const beat = Math.floor(currentBeat % 4) + 1;
+  const bar = Math.floor(currentBeat / 4) + 1, beat = Math.floor(currentBeat % 4) + 1;
   const secs = currentBeat * 60 / (proc ? proc.bpm : 120);
-  const mm = Math.floor(secs / 60);
-  const ss = String(Math.floor(secs % 60)).padStart(2, "0");
-  document.getElementById("timeReadout").textContent = `Bar ${bar}.${beat} | ${mm}:${ss}`;
+  document.getElementById("timeReadout").textContent = `Bar ${bar}.${beat} | ${Math.floor(secs/60)}:${String(Math.floor(secs%60)).padStart(2,"0")}`;
 }
 
 function drawRoll() {
-  const canvas = document.getElementById("roll");
-  const rect = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
+  const canvas = document.getElementById("roll"), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    canvas.width = Math.floor(rect.width * dpr); canvas.height = Math.floor(rect.height * dpr);
   }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ctx = canvas.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = rect.width, H = rect.height;
-  ctx.fillStyle = "#0b0d13";
-  ctx.fillRect(0, 0, W, H);
-
+  ctx.fillStyle = "#0b0d13"; ctx.fillRect(0, 0, W, H);
   const proc = getProcessedMidi();
   document.getElementById("emptyState").style.display = proc ? "none" : "flex";
   if (!proc) return;
+  document.getElementById("noteSummary").textContent = `${proc.totalNotes} notes • ${proc.durationBeats} beats (${(proc.durationBeats*60/proc.bpm).toFixed(1)}s)`;
 
-  document.getElementById("noteSummary").textContent =
-    `${proc.totalNotes} notes • ${proc.durationBeats} beats (${(proc.durationBeats * 60 / proc.bpm).toFixed(1)}s)`;
-
-  // Pitch range
   let minP = 127, maxP = 0;
-  for (const tr of proc.tracks) {
-    for (const n of tr.notes) {
-      if (n.pitch < minP) minP = n.pitch;
-      if (n.pitch > maxP) maxP = n.pitch;
-    }
-  }
+  for (const tr of proc.tracks) for (const n of tr.notes) { if (n.pitch < minP) minP = n.pitch; if (n.pitch > maxP) maxP = n.pitch; }
   if (minP > maxP) { minP = 48; maxP = 72; }
-  minP = Math.max(0, minP - 4);
-  maxP = Math.min(127, maxP + 4);
-  const numKeys = Math.max(24, maxP - minP + 1);
-  const topH = 22;
-  const keyW = 46;
-  const rowH = (H - topH) / numKeys;
+  minP = Math.max(0, minP - 4); maxP = Math.min(127, maxP + 4);
+  const numKeys = Math.max(24, maxP - minP + 1), topH = 22, keyW = 46, rowH = (H - topH) / numKeys;
   const pxPerBeat = parseFloat(document.getElementById("zoomSlider").value);
-
-  // Auto-follow playhead
   const headX = keyW + currentBeat * pxPerBeat - scrollX;
   if (isPlaying && headX > W - 80) scrollX = Math.max(0, currentBeat * pxPerBeat - (W - keyW) * 0.25);
 
-  // Horizontal pitch lanes
   for (let p = minP; p <= maxP; p++) {
     const y = topH + (maxP - p) * rowH;
-    const isBlack = [1,3,6,8,10].includes(p % 12);
-    ctx.fillStyle = isBlack ? "#0e111a" : "#121622";
+    ctx.fillStyle = [1,3,6,8,10].includes(p % 12) ? "#0e111a" : "#121622";
     ctx.fillRect(keyW, y, W - keyW, rowH);
-    if (p % 12 === 0) {
-      ctx.strokeStyle = "#262d40";
-      ctx.beginPath(); ctx.moveTo(keyW, y + rowH); ctx.lineTo(W, y + rowH); ctx.stroke();
-    }
+    if (p % 12 === 0) { ctx.strokeStyle = "#262d40"; ctx.beginPath(); ctx.moveTo(keyW, y + rowH); ctx.lineTo(W, y + rowH); ctx.stroke(); }
   }
-
-  // Vertical beat/bar grid
-  const startBeat = Math.floor(scrollX / pxPerBeat);
-  const endBeat = Math.ceil((scrollX + W) / pxPerBeat);
-  ctx.fillStyle = "#141824";
-  ctx.fillRect(keyW, 0, W - keyW, topH);
+  const startBeat = Math.floor(scrollX / pxPerBeat), endBeat = Math.ceil((scrollX + W) / pxPerBeat);
+  ctx.fillStyle = "#141824"; ctx.fillRect(keyW, 0, W - keyW, topH);
   for (let b = Math.max(0, startBeat); b <= Math.max(endBeat, proc.durationBeats); b++) {
-    const x = keyW + b * pxPerBeat - scrollX;
-    if (x < keyW || x > W) continue;
+    const x = keyW + b * pxPerBeat - scrollX; if (x < keyW || x > W) continue;
     const isBar = b % 4 === 0;
     ctx.strokeStyle = isBar ? "#2c344a" : "#1a2030";
     ctx.beginPath(); ctx.moveTo(x, topH); ctx.lineTo(x, H); ctx.stroke();
-    if (isBar) {
-      ctx.fillStyle = "#8b93a7";
-      ctx.font = "10px ui-monospace, monospace";
-      ctx.fillText(String(b / 4 + 1), x + 4, 14);
-    }
+    if (isBar) { ctx.fillStyle = "#8b93a7"; ctx.font = "10px ui-monospace, monospace"; ctx.fillText(String(b / 4 + 1), x + 4, 14); }
   }
-
-  // Notes
   for (const tr of proc.tracks) {
     for (const n of tr.notes) {
-      const x = keyW + n.start * pxPerBeat - scrollX;
-      const w = Math.max(3, n.duration * pxPerBeat - 1);
+      const x = keyW + n.start * pxPerBeat - scrollX, w = Math.max(3, n.duration * pxPerBeat - 1);
       if (x + w < keyW || x > W) continue;
-      const y = topH + (maxP - n.pitch) * rowH + 1;
-      const h = Math.max(3, rowH - 2);
       ctx.globalAlpha = 0.45 + (n.velocity / 127) * 0.55;
       ctx.fillStyle = tr.color;
-      ctx.fillRect(x, y, w, h);
+      ctx.fillRect(x, topH + (maxP - n.pitch) * rowH + 1, w, Math.max(3, rowH - 2));
     }
   }
   ctx.globalAlpha = 1;
-
-  // Piano keyboard gutter
   for (let p = minP; p <= maxP; p++) {
-    const y = topH + (maxP - p) * rowH;
-    const isBlack = [1,3,6,8,10].includes(p % 12);
-    const lit = activePitches.has(p);
+    const y = topH + (maxP - p) * rowH, isBlack = [1,3,6,8,10].includes(p % 12), lit = activePitches.has(p);
     ctx.fillStyle = lit ? "#22d3ee" : (isBlack ? "#1e2230" : "#cfd6e6");
     ctx.fillRect(0, y, keyW - 1, Math.max(1, rowH - 0.5));
-    if (p % 12 === 0 && rowH >= 9) {
-      ctx.fillStyle = lit ? "#000" : "#222";
-      ctx.font = "9px ui-monospace, monospace";
-      ctx.fillText(`C${Math.floor(p/12)-1}`, 4, y + rowH - 2);
-    }
+    if (p % 12 === 0 && rowH >= 9) { ctx.fillStyle = lit ? "#000" : "#222"; ctx.font = "9px ui-monospace, monospace"; ctx.fillText(`C${Math.floor(p/12)-1}`, 4, y + rowH - 2); }
   }
-
-  // Playhead
   const px = keyW + currentBeat * pxPerBeat - scrollX;
-  if (px >= keyW && px <= W) {
-    ctx.strokeStyle = "#22d3ee";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
-    ctx.lineWidth = 1;
-  }
+  if (px >= keyW && px <= W) { ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke(); ctx.lineWidth = 1; }
 }
 
 async function loadCatalog() {
   const res = await fetch("/api/catalog");
-  const data = await res.json();
-  catalog = data.items || [];
+  catalog = (await res.json()).items || [];
   renderList();
 }
 
 function renderList() {
   const q = document.getElementById("searchInput").value.toLowerCase().trim();
   const stFilter = document.getElementById("statusFilter").value;
+  const minRating = parseInt(document.getElementById("ratingFilter").value, 10) || 0;
+  const tagFilter = document.getElementById("tagFilter").value;
   const sortBy = document.getElementById("sortSelect").value;
 
   filtered = catalog.filter(it => {
     if (currentCat !== "all" && it.category !== currentCat) return false;
     if (stFilter !== "all" && it.status !== stFilter) return false;
-    if (q && !(it.id.toLowerCase().includes(q) || (it.tags || []).join(",").toLowerCase().includes(q))) return false;
+    if (minRating > 0 && (it.rating || 0) < minRating) return false;
+    const allTags = [...(it.roles || []), ...(it.moods || []), ...(it.tags || [])];
+    if (tagFilter && !allTags.includes(tagFilter)) return false;
+    if (q) {
+      const hay = `${it.id} ${it.key || ""} ${it.notes || ""} ${allTags.join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 
-  if (sortBy === "notes") filtered.sort((a,b) => (b.noteCount || 0) - (a.noteCount || 0));
+  if (sortBy === "rating") filtered.sort((a,b) => (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name));
+  else if (sortBy === "notes") filtered.sort((a,b) => (b.noteCount || 0) - (a.noteCount || 0));
   else if (sortBy === "duration") filtered.sort((a,b) => (b.durationSec || 0) - (a.durationSec || 0));
   else filtered.sort((a,b) => a.name.localeCompare(b.name));
 
   document.getElementById("countLabel").textContent = `${filtered.length} files`;
-  const refCount = catalog.filter(i => i.category === "refined" || i.status === "refined").length;
-  document.getElementById("refinedCountLabel").textContent = `${refCount} refined`;
+  const labeledCount = catalog.filter(i => i.rating > 0 || i.status !== "raw" || (i.roles && i.roles.length)).length;
+  document.getElementById("progressLabel").textContent = `${labeledCount} labeled`;
 
   const box = document.getElementById("fileList");
   box.innerHTML = "";
   for (const it of filtered.slice(0, 600)) {
     const div = document.createElement("div");
     div.className = "file-item" + (it.id === selectedId ? " selected" : "");
-    const meta = [];
-    if (it.bpm) meta.push(`${Math.round(it.bpm)} bpm`);
-    if (it.noteCount) meta.push(`${it.noteCount} notes`);
-    if (it.durationSec) meta.push(`${Math.round(it.durationSec)}s`);
+    const stars = it.rating ? "★".repeat(it.rating) : "";
+    const pills = [...(it.roles || []), ...(it.moods || [])];
+    if (it.key) pills.unshift(it.key);
     div.innerHTML = `
-      <div class="file-name" title="${it.id}">${it.name}</div>
+      <div class="file-top">
+        <div class="file-name" title="${it.id}">${it.name}</div>
+        ${stars ? `<span class="file-stars">${stars}</span>` : ""}
+      </div>
       <div class="file-meta">
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.folder.replace(/^extracted-from-als\/?|^standalone-midi\/?/,"") || it.category}</span>
         <span class="badge ${it.status}">${it.status}</span>
       </div>
-      ${meta.length ? `<div class="file-meta"><span>${meta.join(" • ")}</span></div>` : ""}
+      ${pills.length ? `<div class="file-pills">${pills.slice(0,4).map(p => `<span class="mini-pill">${p}</span>`).join("")}</div>` : ""}
     `;
     div.onclick = () => selectMidi(it.id);
     box.appendChild(div);
@@ -776,13 +831,25 @@ function renderList() {
 
 async function selectMidi(id) {
   stopPlayback(true);
-  selectedId = id;
-  scrollX = 0;
+  selectedId = id; scrollX = 0;
+  const item = catalog.find(i => i.id === id) || {};
+  curLabels = {
+    status: item.status || "raw",
+    rating: item.rating || 0,
+    key: item.key || "",
+    roles: [...(item.roles || [])],
+    moods: [...(item.moods || [])],
+    notes: item.notes || "",
+  };
+  renderLabelUI();
   renderList();
+
   const res = await fetch("/api/midi?id=" + encodeURIComponent(id));
   rawMidi = await res.json();
   if (rawMidi.error) { toast("Error: " + rawMidi.error); return; }
 
+  detectedKey = estimateKey(rawMidi);
+  document.getElementById("detectedKeyBadge").textContent = detectedKey ? `Est: ${detectedKey}` : "";
   document.getElementById("stageTitle").textContent = rawMidi.id;
   document.getElementById("bpmInput").value = Math.round(rawMidi.bpm || 120);
   document.getElementById("trimStart").value = 0;
@@ -790,6 +857,7 @@ async function selectMidi(id) {
   document.getElementById("transposeInput").value = 0;
   document.getElementById("quantizeSelect").value = "0";
   document.getElementById("outName").value = rawMidi.name;
+  document.getElementById("outSubfolder").value = (curLabels.roles[0] || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
   trackEnabled = rawMidi.tracks.map(() => true);
   soloTrack = -1;
@@ -800,14 +868,10 @@ async function selectMidi(id) {
 
 function renderTracks() {
   const box = document.getElementById("tracksBox");
-  if (!rawMidi || !rawMidi.tracks.length) {
-    box.innerHTML = "No MIDI tracks";
-    return;
-  }
+  if (!rawMidi || !rawMidi.tracks.length) { box.innerHTML = "No MIDI tracks"; return; }
   box.innerHTML = "";
   rawMidi.tracks.forEach((tr, idx) => {
-    const row = document.createElement("div");
-    row.className = "track-row";
+    const row = document.createElement("div"); row.className = "track-row";
     row.innerHTML = `
       <input type="checkbox" ${trackEnabled[idx] ? "checked" : ""} />
       <span class="track-swatch" style="background:${COLORS[idx % COLORS.length]}"></span>
@@ -821,7 +885,19 @@ function renderTracks() {
   });
 }
 
-// Event wiring
+// Label controls
+document.querySelectorAll("#starsRow .star-btn").forEach(b => {
+  b.onclick = () => { curLabels.rating = parseInt(b.dataset.v, 10); if (curLabels.rating >= 4 && curLabels.status === "raw") curLabels.status = "gold"; renderLabelUI(); saveLabels(); };
+});
+document.getElementById("btnClearRating").onclick = () => { curLabels.rating = 0; renderLabelUI(); saveLabels(); };
+document.querySelectorAll(".status-btns button").forEach(b => {
+  b.onclick = () => { curLabels.status = curLabels.status === b.dataset.st ? "raw" : b.dataset.st; renderLabelUI(); saveLabels(); };
+});
+document.getElementById("btnAutoKey").onclick = () => { if (detectedKey) { curLabels.key = detectedKey; renderLabelUI(); saveLabels(); } };
+document.getElementById("keyInput").onchange = (e) => { curLabels.key = e.target.value.trim(); saveLabels(); };
+document.getElementById("notesInput").onblur = (e) => { curLabels.notes = e.target.value.trim(); saveLabels(); };
+
+// Transport & filters
 document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlayback(false) : startPlayback();
 document.getElementById("btnStop").onclick = () => stopPlayback(true);
 document.getElementById("btnLoop").onclick = (e) => e.target.classList.toggle("active");
@@ -829,38 +905,35 @@ document.getElementById("btnMetro").onclick = (e) => e.target.classList.toggle("
 document.getElementById("btnRefresh").onclick = loadCatalog;
 document.getElementById("volSlider").oninput = (e) => { if (masterGain) masterGain.gain.value = parseFloat(e.target.value); };
 
+document.getElementById("btnPushGH").onclick = async () => {
+  toast("Pushing labels & refined MIDI to GitHub...");
+  const res = await fetch("/api/git-push", { method: "POST" });
+  const d = await res.json();
+  toast(d.ok ? "Pushed to GitHub!" : ("Git: " + (d.commit || d.push || d.error)));
+};
+
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentCat = btn.dataset.cat;
-    renderList();
+    btn.classList.add("active"); currentCat = btn.dataset.cat; renderList();
   };
 });
 
-["searchInput","statusFilter","sortSelect"].forEach(id => {
+["searchInput","statusFilter","ratingFilter","tagFilter","sortSelect"].forEach(id => {
   document.getElementById(id).oninput = renderList;
   document.getElementById(id).onchange = renderList;
 });
-
 ["bpmInput","zoomSlider","chkAutoTrim","trimStart","trimEnd","quantizeSelect","transposeInput","minDurInput","minVelInput"].forEach(id => {
   document.getElementById(id).oninput = drawRoll;
   document.getElementById(id).onchange = drawRoll;
 });
 
-// Canvas click-to-seek and wheel horizontal scroll
 const canvas = document.getElementById("roll");
 canvas.addEventListener("mousedown", (e) => {
-  const proc = getProcessedMidi();
-  if (!proc) return;
-  const rect = canvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  if (x < 46) return;
-  const pxPerBeat = parseFloat(document.getElementById("zoomSlider").value);
-  currentBeat = Math.max(0, (x - 46 + scrollX) / pxPerBeat);
-  updateReadout(proc);
-  drawRoll();
-  if (isPlaying) startPlayback();
+  const proc = getProcessedMidi(); if (!proc) return;
+  const x = e.clientX - canvas.getBoundingClientRect().left; if (x < 46) return;
+  currentBeat = Math.max(0, (x - 46 + scrollX) / parseFloat(document.getElementById("zoomSlider").value));
+  updateReadout(proc); drawRoll(); if (isPlaying) startPlayback();
 });
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
@@ -868,55 +941,44 @@ canvas.addEventListener("wheel", (e) => {
   drawRoll();
 }, { passive: false });
 
-// Save Refined MIDI
 document.getElementById("btnSaveRefined").onclick = async () => {
-  const proc = getProcessedMidi();
-  if (!proc || !proc.tracks.length) { toast("Nothing to save"); return; }
-  const outName = document.getElementById("outName").value.trim() || "refined.mid";
-  const subfolder = document.getElementById("outSubfolder").value.trim();
-  const tags = document.getElementById("outTags").value.split(",").map(s => s.trim()).filter(Boolean);
+  const proc = getProcessedMidi(); if (!proc || !proc.tracks.length) { toast("Nothing to save"); return; }
   const res = await fetch("/api/save-refined", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       sourceId: selectedId,
-      outputName: outName,
-      subfolder,
-      tags,
+      outputName: document.getElementById("outName").value.trim() || "refined.mid",
+      subfolder: document.getElementById("outSubfolder").value.trim(),
+      tags: [...curLabels.roles, ...curLabels.moods],
       bpm: proc.bpm,
       tracks: proc.tracks,
     }),
   });
   const data = await res.json();
   if (data.ok) {
+    curLabels.status = "refined";
+    await saveLabels();
     toast(`Saved -> ${data.repo_path}`);
     await loadCatalog();
-  } else {
-    toast("Save failed: " + (data.error || "unknown"));
-  }
+  } else toast("Save failed: " + (data.error || "unknown"));
 };
 
-document.getElementById("btnSkip").onclick = async () => {
-  if (!selectedId) return;
-  await fetch("/api/triage", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: selectedId, status: "skipped", tags: [] }),
-  });
-  toast("Marked as skipped");
-  await loadCatalog();
-};
-
-// Keyboard shortcuts
 window.addEventListener("keydown", (e) => {
   if (["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
   if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlayback(false) : startPlayback(); }
   else if (e.code === "ArrowDown" || e.code === "ArrowUp") {
-    e.preventDefault();
-    if (!filtered.length) return;
+    e.preventDefault(); if (!filtered.length) return;
     const idx = filtered.findIndex(i => i.id === selectedId);
-    const next = e.code === "ArrowDown" ? Math.min(filtered.length - 1, idx + 1) : Math.max(0, idx - 1);
-    selectMidi(filtered[next].id);
+    selectMidi(filtered[e.code === "ArrowDown" ? Math.min(filtered.length - 1, idx + 1) : Math.max(0, idx - 1)].id);
+  } else if (["1","2","3","4","5"].includes(e.key) && selectedId) {
+    curLabels.rating = parseInt(e.key, 10);
+    if (curLabels.rating >= 4 && curLabels.status === "raw") curLabels.status = "gold";
+    renderLabelUI(); saveLabels(true);
+  } else if (e.key.toLowerCase() === "g" && selectedId) {
+    curLabels.status = "gold"; renderLabelUI(); saveLabels(true);
+  } else if (e.key.toLowerCase() === "x" && selectedId) {
+    curLabels.status = "skipped"; renderLabelUI(); saveLabels(true);
   }
 });
 
