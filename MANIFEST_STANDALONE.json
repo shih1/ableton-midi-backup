@@ -1,0 +1,356 @@
+{
+  "generated_at": "2026-12-11T09:42:25.474941",
+  "count": 35,
+  "files": [
+    {
+      "repo_path": "standalone-midi/Desktop/FIND YOUR WAY.mid",
+      "canonical_source": "~/Desktop/FIND YOUR WAY.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/FIND YOUR WAY.mid"
+      ],
+      "sha256": "6c8e11c6d7d0eeb77ad83509ba61d239c9b34ec14b1ca88c9d4b4415eea21fb8",
+      "size_bytes": 2178,
+      "mtime": "2026-11-01T19:59:14.857778"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/FOR THE LOVE OF THE GAME.mid",
+      "canonical_source": "~/Desktop/FOR THE LOVE OF THE GAME.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/FOR THE LOVE OF THE GAME.mid"
+      ],
+      "sha256": "ea050c757fa0249995e9052cea5bd2fcb275686f5aa67709caf97685d728f0f9",
+      "size_bytes": 8169,
+      "mtime": "2026-05-09T01:05:46.050912"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/Untitled Project/FIND YOUR WAY - LH .mid",
+      "canonical_source": "~/Desktop/Untitled Project/FIND YOUR WAY - LH .mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/Untitled Project/FIND YOUR WAY - LH .mid"
+      ],
+      "sha256": "0714d0ee9e3d03d94a36f1e639722fe782980b93712ea207c59622eccd81be1e",
+      "size_bytes": 1276,
+      "mtime": "2026-11-18T15:36:10.863853"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/Untitled Project/FIND YOUR WAY - RH .mid",
+      "canonical_source": "~/Desktop/Untitled Project/FIND YOUR WAY - RH .mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/Untitled Project/FIND YOUR WAY - RH .mid"
+      ],
+      "sha256": "13862744f3ef10b8f5329aa9a5dbc9d9f43995b87ef41d874478d613438b5cfd",
+      "size_bytes": 1546,
+      "mtime": "2026-11-18T15:36:16.080794"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/Upright Piano 34.mid",
+      "canonical_source": "~/Desktop/Upright Piano 34.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/Upright Piano 34.mid"
+      ],
+      "sha256": "0def0963c2264e67cc39b0a3533a329fc0a692f449c05832e5ac10425d3ff971",
+      "size_bytes": 2178,
+      "mtime": "2026-11-01T19:59:38.756968"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/10_17_canopy Project/canopy-lh.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/10_17_canopy Project/canopy-lh.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/10_17_canopy Project/canopy-lh.mid"
+      ],
+      "sha256": "ad67cc7c0977f2cf437f756b2988a827a64817e16711309e7124d811e5d7c795",
+      "size_bytes": 4705,
+      "mtime": "2026-03-21T23:49:21.465258"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/10_17_canopy Project/canopy-rh.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/10_17_canopy Project/canopy-rh.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/10_17_canopy Project/canopy-rh.mid"
+      ],
+      "sha256": "4e03f84c271cc7318b589780ef46f0ab3c593fc976c833d81efc8d071bb4f85b",
+      "size_bytes": 5479,
+      "mtime": "2026-03-21T23:49:17.011436"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/10_17_canopy Project/canopy_lh.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/10_17_canopy Project/canopy_lh.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/10_17_canopy Project/canopy_lh.mid"
+      ],
+      "sha256": "cbc24d65c7b5d06b327c708440e7634a2eba1654ac8b06b7a53e7fae8fe1d1cf",
+      "size_bytes": 3887,
+      "mtime": "2026-03-21T22:42:59.048579"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/10_17_canopy Project/canopy_rh.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/10_17_canopy Project/canopy_rh.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/10_17_canopy Project/canopy_rh.mid"
+      ],
+      "sha256": "67e74ff5cf82d809b26731e7d7678237a78cbab68109f3342e82d9c4dce169b2",
+      "size_bytes": 5187,
+      "mtime": "2026-03-21T22:42:54.929341"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/10_17_canopy Project/canopy_rh_2.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/10_17_canopy Project/canopy_rh_2.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/10_17_canopy Project/canopy_rh_2.mid"
+      ],
+      "sha256": "eb1cffa26b66f39b65b91ceed7914518085b4d7d79de1c6ec8d37eebad288e07",
+      "size_bytes": 5203,
+      "mtime": "2026-03-21T22:48:31.611389"
+    },
+    {
+      "repo_path": "standalone-midi/2025 summer project backup/sequencer test Project/chord_test.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/2025 summer project backup/sequencer test Project/chord_test.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/2025 summer project backup/sequencer test Project/chord_test.mid"
+      ],
+      "sha256": "b59b366571bc0128975c1d8d4db1ea99bd50cf2f0152ca01c989d1523a45bd97",
+      "size_bytes": 154,
+      "mtime": "2025-10-08T23:46:35.898247"
+    },
+    {
+      "repo_path": "standalone-midi/EVENTUALLY Project/New MIDI File.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/EVENTUALLY Project/New MIDI File.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/EVENTUALLY Project/New MIDI File.mid"
+      ],
+      "sha256": "d7a9e5d2cd3dbe4afeee6fb0701982d6fd375c23cfe7078dd999d7944a959945",
+      "size_bytes": 178,
+      "mtime": "2025-08-09T00:32:22.938061"
+    },
+    {
+      "repo_path": "standalone-midi/LIES_MIDI.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/LIES_MIDI.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/LIES_MIDI.mid"
+      ],
+      "sha256": "260493f2b85fed21bf04ea34f599cf77cf1194abe178c9b2847fb692755f737a",
+      "size_bytes": 1680,
+      "mtime": "2026-02-09T07:29:24.927121"
+    },
+    {
+      "repo_path": "standalone-midi/Losing_It.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/Losing_It.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/Losing_It.mid"
+      ],
+      "sha256": "6343ffbc1fd5b6265c5fd7f956b5e7f9089b78faa1eb7e1220531c936ec8203e",
+      "size_bytes": 649,
+      "mtime": "2026-03-20T22:52:23.781113"
+    },
+    {
+      "repo_path": "standalone-midi/WAIT_FOR_US.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/WAIT_FOR_US.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/WAIT_FOR_US.mid"
+      ],
+      "sha256": "809577c1efb827c34f4e88562f3d36938b7b523411b8bdc51c537654d64710ab",
+      "size_bytes": 6216,
+      "mtime": "2026-03-19T16:21:45.812073"
+    },
+    {
+      "repo_path": "standalone-midi/Yo_Sheet_Music/TILL_NEXT_TIME.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/TILL_NEXT_TIME.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/TILL_NEXT_TIME.mid"
+      ],
+      "sha256": "ee096ddfd905a090b1800d9384fcd9eca61368539eb5b6e475179045411c79cd",
+      "size_bytes": 7242,
+      "mtime": "2024-02-04T20:16:00.143368"
+    },
+    {
+      "repo_path": "standalone-midi/Yo_Sheet_Music/TILL_NEXT_TIME_PIANO_ONLY.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/TILL_NEXT_TIME_PIANO_ONLY.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/TILL_NEXT_TIME_PIANO_ONLY.mid"
+      ],
+      "sha256": "64961957f9b10b5ddfc2ab14dfafec7b108102940940b49df525ccf397a07db1",
+      "size_bytes": 3473,
+      "mtime": "2024-02-04T20:24:15.417473"
+    },
+    {
+      "repo_path": "standalone-midi/Yo_Sheet_Music/WAIT_FOR_US.mid",
+      "canonical_source": "~/Desktop/creative backup march 2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/WAIT_FOR_US.mid",
+      "duplicate_sources": [
+        "~/yo-backup/03_video_and_creative/creative_backup_march_2026/storage/Jan 2025 Mac Backup/Yo_Sheet_Music/WAIT_FOR_US.mid"
+      ],
+      "sha256": "dd5bf3424e18f15de00474bcdbfc2c426366e5fce1a7d1658d309aa2b304868c",
+      "size_bytes": 6217,
+      "mtime": "2024-02-04T03:59:42.676646"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/lh 50.mid",
+      "canonical_source": "~/Desktop/lh 50.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/lh 50.mid"
+      ],
+      "sha256": "85c80362918c0f7bd3e98590d7bda6d559231d93b329b6693eacd6d7d375c146",
+      "size_bytes": 1573,
+      "mtime": "2026-11-20T16:25:00.163980"
+    },
+    {
+      "repo_path": "standalone-midi/Desktop/rh 50.mid",
+      "canonical_source": "~/Desktop/rh 50.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Desktop_audio/rh 50.mid"
+      ],
+      "sha256": "6f75181aa0d343d45af354182865c07dcb4a891ecc88867c0d8fd6bedbbda7ab",
+      "size_bytes": 2011,
+      "mtime": "2026-11-20T16:24:55.535040"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/03_14_melodies  Project/LH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/03_14_melodies  Project/LH.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/03_14_melodies  Project/LH.mid"
+      ],
+      "sha256": "bc9e0fd76c06c3e99979e750afd713de2a2e42275b535cd508e5593c063bf45f",
+      "size_bytes": 3963,
+      "mtime": "2024-03-14T18:03:49.937007"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/03_14_melodies  Project/RH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/03_14_melodies  Project/RH.mid",
+      "duplicate_sources": [
+        "~/Documents/All Genres/taiwan/03_14_melodies  Project/patch.mid",
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/03_14_melodies  Project/RH.mid",
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/03_14_melodies  Project/patch.mid"
+      ],
+      "sha256": "9a82d5e17487dd3e91213d21bde1740a712df2bf09f0ace7fa6525f711f859a4",
+      "size_bytes": 5103,
+      "mtime": "2024-03-14T18:03:43.772033"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/03_14_melodies  Project/patch2.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/03_14_melodies  Project/patch2.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/03_14_melodies  Project/patch2.mid"
+      ],
+      "sha256": "e9ff4de9422cd2a174a4403b5ebbbb2d8aefbc4ade2807bed55c4dbab30ffc31",
+      "size_bytes": 601,
+      "mtime": "2024-03-14T23:28:11.144326"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/04_07_don't want to let go Project/LH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/04_07_don't want to let go Project/LH.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/04_07_don't want to let go Project/LH.mid"
+      ],
+      "sha256": "bfb94f4ca7a70cf029352f8dd89718a821d6bc3665fbafaac3bc0ec20741dfa4",
+      "size_bytes": 4650,
+      "mtime": "2024-04-07T22:04:38.080921"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/04_07_don't want to let go Project/RH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/04_07_don't want to let go Project/RH.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/04_07_don't want to let go Project/RH.mid"
+      ],
+      "sha256": "4ae90c4c2142ea2a3c14d34885f0a944a6919699ba18fd36c1f5eff58b6f0ad7",
+      "size_bytes": 5585,
+      "mtime": "2024-04-07T22:04:40.368427"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/04_14_blues Project/chords.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/04_14_blues Project/chords.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/04_14_blues Project/chords.mid"
+      ],
+      "sha256": "a2d705a14de49ab8c19772ae16bd563198d636ac925365f54210947001453dc7",
+      "size_bytes": 165,
+      "mtime": "2023-04-14T13:13:49.164931"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/05_08_ademi Project/LH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/05_08_ademi Project/LH.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/05_08_ademi Project/LH.mid"
+      ],
+      "sha256": "f3153340b65da6408fa789f89864d76ed21552e2919193ea973757482f6559ef",
+      "size_bytes": 3603,
+      "mtime": "2024-05-22T08:42:27.950441"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/05_08_ademi Project/RH.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/05_08_ademi Project/RH.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/05_08_ademi Project/RH.mid"
+      ],
+      "sha256": "5ac7f7ec34818d7e05d2d4f64b25527f8f07adcb6820eace8821621503b45d92",
+      "size_bytes": 2356,
+      "mtime": "2024-05-22T08:42:24.726564"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/05_12_RUSHING Project/chords.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/05_12_RUSHING Project/chords.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/05_12_RUSHING Project/chords.mid"
+      ],
+      "sha256": "356828fe7fe66da1c8b9a758dac47ca218d06c3b63c23e350611a7f05b4dd5e5",
+      "size_bytes": 188,
+      "mtime": "2023-05-12T12:52:17.134532"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/06_15_last_icon_assignment Project/New MIDI File.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/06_15_last_icon_assignment Project/New MIDI File.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/06_15_last_icon_assignment Project/New MIDI File.mid"
+      ],
+      "sha256": "b4b5f19a1bc90657a51343a84f102ed532108ab98cf6db3fd6eb70e5306384ed",
+      "size_bytes": 230,
+      "mtime": "2023-06-16T12:27:18.053495"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/All Genres/taiwan/11_30_TILL_NEXT_TIME Project/til next time.mid",
+      "canonical_source": "~/Documents/All Genres/taiwan/11_30_TILL_NEXT_TIME Project/til next time.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/All Genres/taiwan/11_30_TILL_NEXT_TIME Project/til next time.mid"
+      ],
+      "sha256": "65c379d270a954cbc0681ec176dc8353463236f15ab9b4e3cf07ca6ea450bd62",
+      "size_bytes": 2667,
+      "mtime": "2023-11-30T02:00:38.421690"
+    },
+    {
+      "repo_path": "standalone-midi/Documents/MuseScore3/Scores/empty_arms.mid",
+      "canonical_source": "~/Documents/MuseScore3/Scores/empty_arms.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Documents_audio/MuseScore3/Scores/empty_arms.mid"
+      ],
+      "sha256": "d9f7f30cf4d488f94d14463bfe4a9986dbed2aed566389673bbdce0eb46e60bd",
+      "size_bytes": 7297,
+      "mtime": "2024-04-04T23:06:32.592546"
+    },
+    {
+      "repo_path": "standalone-midi/Downloads/callback.mid",
+      "canonical_source": "~/Downloads/callback.mid",
+      "duplicate_sources": [
+        "~/yo-backup/01_personal_and_docs/Downloads/callback.mid"
+      ],
+      "sha256": "9dada1ef217bbbf52fb28159bfb0be2e70c0db19f36d3f27b37bafbff1dfa9d4",
+      "size_bytes": 1000,
+      "mtime": "2026-02-07T03:56:44.918697"
+    },
+    {
+      "repo_path": "standalone-midi/Music/Ableton/User Library/Clips/CHORDS.mid",
+      "canonical_source": "~/Music/Ableton/User Library/Clips/CHORDS.mid",
+      "duplicate_sources": [
+        "~/yo-backup/02_music_and_audio/Music/Ableton/User Library/Clips/CHORDS.mid"
+      ],
+      "sha256": "b5e5b77c518f89597e75701318d59a9bcb6afef95439409b85184d15e82d5863",
+      "size_bytes": 606,
+      "mtime": "2023-02-03T14:38:30.362304"
+    },
+    {
+      "repo_path": "standalone-midi/Software/Pianofall/Assets/Resources/Eventually.mid",
+      "canonical_source": "~/Software/Pianofall/Assets/Resources/Eventually.mid",
+      "duplicate_sources": [],
+      "sha256": "8cb0e1358c25c9482ed1f751b1bff7b9063fa2662dc8ed2ab8f5cbae95a0a751",
+      "size_bytes": 924,
+      "mtime": "2025-05-01T13:55:49.338735"
+    }
+  ]
+}
