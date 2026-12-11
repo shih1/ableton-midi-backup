@@ -312,6 +312,23 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
 
+        if parsed.path.startswith("/samples/"):
+            rel_s = parsed.path[len("/samples/"):]
+            abs_s = os.path.abspath(os.path.join(STUDIO_DIR, "samples", rel_s))
+            samples_root = os.path.abspath(os.path.join(STUDIO_DIR, "samples"))
+            if not abs_s.startswith(samples_root + os.sep) or not os.path.isfile(abs_s):
+                self.send_json({"error": "Sample not found"}, 404)
+                return
+            with open(abs_s, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if parsed.path == "/api/catalog":
             self.send_json({"items": build_catalog()})
             return

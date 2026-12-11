@@ -240,7 +240,8 @@
   <div class="ctrl-group">
     Voice
     <select id="voiceSelect">
-      <option value="piano">Warm Piano</option>
+      <option value="sampled-piano" selected>Sampled Grand Piano</option>
+      <option value="wavetable">Wavetable Basic</option>
       <option value="rhodes">Electric Rhodes</option>
       <option value="pluck">Pluck Synth</option>
       <option value="pad">Soft Pad</option>
@@ -439,7 +440,7 @@ let currentCat = "all";
 let curLabels = { status: "raw", rating: 0, key: "", roles: [], moods: [], notes: "" };
 
 // Playback state
-let audioCtx = null, masterGain = null, isPlaying = false;
+let audioCtx = null, masterGain = null, reverbSend = null, isPlaying = false;
 let playStartCtxTime = 0, playStartBeat = 0, currentBeat = 0, scheduledUpToBeat = 0;
 let activeOscs = [], activePitches = new Set(), rafId = null, schedTimer = null, scrollX = 0;
 
@@ -521,11 +522,65 @@ async function saveLabels(showToast = false) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  // Update local catalog immediately
   const item = catalog.find(i => i.id === selectedId);
   if (item) Object.assign(item, payload);
   renderList();
   if (showToast) toast("Labels saved");
+}
+
+// Sampled Grand Piano (22 Salamander Grand multi-samples) + Basic Wavetable wave
+const PIANO_SAMPLE_NOTES = [33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96];
+let pianoBuffers = {};
+let pianoLoadingPromise = null;
+let basicWavetable = null;
+
+function createReverbIR(ctx, seconds = 1.6, decay = 2.6) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
+
+function createBasicWavetable(ctx) {
+  // Rich Ableton-style Basic Wavetable harmonic series (warm saw/tri hybrid with crisp upper harmonics)
+  const N = 32;
+  const real = new Float32Array(N);
+  const imag = new Float32Array(N);
+  for (let k = 1; k < N; k++) {
+    imag[k] = (1 / Math.pow(k, 1.15)) * (k % 2 === 1 ? 1.0 : 0.68);
+  }
+  return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+}
+
+function loadPianoSamples() {
+  if (!audioCtx) return Promise.resolve();
+  if (pianoLoadingPromise) return pianoLoadingPromise;
+  pianoLoadingPromise = Promise.all(
+    PIANO_SAMPLE_NOTES.map(async (midi) => {
+      try {
+        const res = await fetch(`/samples/piano/${midi}.mp3`);
+        if (!res.ok) return;
+        const arr = await res.arrayBuffer();
+        pianoBuffers[midi] = await audioCtx.decodeAudioData(arr);
+      } catch (e) {}
+    })
+  );
+  return pianoLoadingPromise;
+}
+
+function nearestPianoSample(pitch) {
+  let best = PIANO_SAMPLE_NOTES[0], bestDist = 999;
+  for (const m of PIANO_SAMPLE_NOTES) {
+    if (!pianoBuffers[m]) continue;
+    const d = Math.abs(pitch - m);
+    if (d < bestDist) { bestDist = d; best = m; }
+  }
+  return pianoBuffers[best] ? best : null;
 }
 
 function initAudio() {
@@ -533,7 +588,19 @@ function initAudio() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = audioCtx.createGain();
     masterGain.gain.value = parseFloat(document.getElementById("volSlider").value);
+
+    // Subtle acoustic room reverb bus
+    const convolver = audioCtx.createConvolver();
+    convolver.buffer = createReverbIR(audioCtx, 1.5, 2.8);
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.value = 0.22;
+    convolver.connect(wetGain);
+    wetGain.connect(masterGain);
+    reverbSend = convolver;
+
     masterGain.connect(audioCtx.destination);
+    basicWavetable = createBasicWavetable(audioCtx);
+    loadPianoSamples();
   }
   if (audioCtx.state === "suspended") audioCtx.resume();
 }
@@ -543,23 +610,101 @@ function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function triggerNote(pitch, velocity, startTime, durationSec) {
   if (!audioCtx) return;
   const voice = document.getElementById("voiceSelect").value;
+  const velNorm = Math.max(0.08, velocity / 127);
+  const dur = Math.max(0.06, Math.min(durationSec, 7.0));
+
+  // 1. Sampled Grand Piano
+  if (voice === "sampled-piano") {
+    const sampleMidi = nearestPianoSample(pitch);
+    if (sampleMidi !== null) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = pianoBuffers[sampleMidi];
+      src.playbackRate.value = Math.pow(2, (pitch - sampleMidi) / 12);
+
+      // Velocity-mapped warmth filter + natural damper release
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1400 + velNorm * 9500;
+
+      const env = audioCtx.createGain();
+      const peak = velNorm * 0.52;
+      env.gain.setValueAtTime(0.0001, startTime);
+      env.gain.linearRampToValueAtTime(peak, startTime + 0.004);
+      // Hold naturally, then damp smoothly after note-off
+      const relTime = startTime + dur;
+      env.gain.setValueAtTime(peak * 0.85, relTime);
+      env.gain.exponentialRampToValueAtTime(0.0001, relTime + 0.42);
+
+      src.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+      if (reverbSend) env.connect(reverbSend);
+
+      src.start(startTime);
+      src.stop(relTime + 0.48);
+      activeOscs.push(src);
+      src.onended = () => { activeOscs = activeOscs.filter(o => o !== src); };
+      return;
+    }
+  }
+
+  // 2. Basic Wavetable (unison PeriodicWave + resonant LP filter envelope)
+  if (voice === "wavetable") {
+    const freq = midiToFreq(pitch);
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const sub = audioCtx.createOscillator();
+    osc1.setPeriodicWave(basicWavetable);
+    osc2.setPeriodicWave(basicWavetable);
+    sub.type = "sine";
+    osc1.frequency.value = freq;
+    osc2.frequency.value = freq;
+    osc2.detune.value = 7;
+    sub.frequency.value = freq * 0.5;
+
+    const subG = audioCtx.createGain();
+    subG.gain.value = 0.22;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 1.6;
+    const cutoffHi = Math.min(8500, freq * (2.5 + velNorm * 5.5));
+    const cutoffLo = Math.max(260, freq * 1.4);
+    filter.frequency.setValueAtTime(cutoffHi, startTime);
+    filter.frequency.exponentialRampToValueAtTime(cutoffLo, startTime + Math.min(0.65, dur + 0.15));
+
+    const env = audioCtx.createGain();
+    const peak = velNorm * 0.22;
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peak, startTime + 0.01);
+    env.gain.exponentialRampToValueAtTime(peak * 0.65, startTime + Math.min(0.25, dur));
+    env.gain.setValueAtTime(peak * 0.6, startTime + dur);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + 0.28);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    sub.connect(subG); subG.connect(filter);
+    filter.connect(env);
+    env.connect(masterGain);
+    if (reverbSend) env.connect(reverbSend);
+
+    const stopAt = startTime + dur + 0.32;
+    osc1.start(startTime); osc2.start(startTime); sub.start(startTime);
+    osc1.stop(stopAt); osc2.stop(stopAt); sub.stop(stopAt);
+    activeOscs.push(osc1, osc2, sub);
+    osc1.onended = () => { activeOscs = activeOscs.filter(o => o !== osc1 && o !== osc2 && o !== sub); };
+    return;
+  }
+
+  // 3. Rhodes / Pluck / Pad fallback voices
   const freq = midiToFreq(pitch);
-  const velGain = Math.max(0.05, (velocity / 127) * 0.24);
-  const dur = Math.max(0.05, Math.min(durationSec, 6.0));
+  const velGain = Math.max(0.05, velNorm * 0.24);
   const env = audioCtx.createGain();
   const osc1 = audioCtx.createOscillator();
   const osc2 = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
 
-  if (voice === "piano") {
-    osc1.type = "triangle"; osc2.type = "sine"; osc2.frequency.value = freq * 2;
-    filter.type = "lowpass"; filter.frequency.setValueAtTime(Math.min(5500, freq * 6), startTime);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.8), startTime + dur + 0.15);
-    env.gain.setValueAtTime(0.0001, startTime);
-    env.gain.linearRampToValueAtTime(velGain, startTime + 0.008);
-    env.gain.exponentialRampToValueAtTime(velGain * 0.35, startTime + Math.min(0.4, dur));
-    env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + 0.22);
-  } else if (voice === "rhodes") {
+  if (voice === "rhodes") {
     osc1.type = "sine"; osc2.type = "triangle"; osc2.frequency.value = freq * 3;
     filter.type = "lowpass"; filter.frequency.value = 2400;
     env.gain.setValueAtTime(0.0001, startTime);
@@ -581,10 +726,11 @@ function triggerNote(pitch, velocity, startTime, durationSec) {
   }
 
   osc1.frequency.value = freq;
-  if (voice !== "piano" && voice !== "rhodes") osc2.frequency.value = freq;
+  if (voice !== "rhodes") osc2.frequency.value = freq;
   const g2 = audioCtx.createGain();
-  g2.gain.value = voice === "piano" ? 0.22 : voice === "rhodes" ? 0.12 : 0.4;
+  g2.gain.value = voice === "rhodes" ? 0.12 : 0.4;
   osc1.connect(filter); osc2.connect(g2); g2.connect(filter); filter.connect(env); env.connect(masterGain);
+  if (reverbSend) env.connect(reverbSend);
 
   const stopAt = startTime + dur + 0.45;
   osc1.start(startTime); osc2.start(startTime); osc1.stop(stopAt); osc2.stop(stopAt);
@@ -654,10 +800,15 @@ function stopPlayback(resetHead = false) {
   drawRoll();
 }
 
-function startPlayback() {
+async function startPlayback() {
   const proc = getProcessedMidi();
   if (!proc || proc.totalNotes === 0) return;
-  initAudio(); stopPlayback(false);
+  initAudio();
+  if (document.getElementById("voiceSelect").value === "sampled-piano" && Object.keys(pianoBuffers).length === 0) {
+    toast("Loading Grand Piano samples...");
+    await loadPianoSamples();
+  }
+  stopPlayback(false);
   isPlaying = true;
   document.getElementById("btnPlay").textContent = "❚❚ Pause";
   playStartCtxTime = audioCtx.currentTime + 0.03;
